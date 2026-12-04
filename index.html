@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="nl" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>NLRS Naamgenerator</title>
+    <meta property="og:title" content="NLRS Naamgenerator">
+    <meta property="og:description" content="Snel de juiste naam voor Revit-objecten conform de NLRS">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto&display=swap">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <style>
+        html, body { font-family: 'Roboto', sans-serif; }
+        /* kleur per positie <pos1>..<pos7>: rand van het veld, badge en het stukje naam */
+        :root { --p1: #3b9ddd; --p2: #fcbd2a; --p3: #70ad47; --p4: #e8743b; --p5: #b98ae0; --p6: #2ec4b6; --p7: #f2708a; }
+        .p1 { border-color: var(--p1) } .p2 { border-color: var(--p2) } .p3 { border-color: var(--p3) } .p4 { border-color: var(--p4) }
+        .p5 { border-color: var(--p5) } .p6 { border-color: var(--p6) } .p7 { border-color: var(--p7) }
+        .t1 { color: var(--p1) } .t2 { color: var(--p2) } .t3 { color: var(--p3) } .t4 { color: var(--p4) }
+        .t5 { color: var(--p5) } .t6 { color: var(--p6) } .t7 { color: var(--p7) }
+        .b1 { background: var(--p1) } .b2 { background: var(--p2) } .b3 { background: var(--p3) } .b4 { background: var(--p4) }
+        .b5 { background: var(--p5) } .b6 { background: var(--p6) } .b7 { background: var(--p7) }
+        .badge { color: #111; }
+        #name { font-size: clamp(1.25rem, 2.6vw, 2.25rem); overflow-wrap: anywhere; min-height: 2.7rem; }
+        #name .sep { color: var(--bs-secondary-color); }
+        #name .missing { color: var(--bs-secondary-color); font-style: italic; font-weight: 400; }
+        /* velden verdelen zich over de breedte; max 4 per rij */
+        #fields { display: flex; flex-wrap: wrap; gap: 1rem; }
+        .field-col { flex: 1 1 22%; min-width: 220px; }
+        summary { cursor: pointer; }
+        dd { white-space: pre-line; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar bg-body-tertiary rounded" aria-label="navbar">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="https://www.bimnerd.nl" target="_blank" rel="noopener">
+            <img src="static/Logo_BIMnerd.png" alt="BIMnerd" height="40">
+        </a>
+        <span class="navbar-brand mx-auto">NLRS Naamgenerator</span>
+        <a class="nav-link" href="https://www.revitstandards.org/en/downloads/" target="_blank" rel="noopener">Revit Standards</a>
+    </div>
+</nav>
+
+<main class="container my-5">
+    <div class="p-4 p-md-5 text-center bg-body-tertiary rounded-3">
+        <label class="form-label text-secondary" for="gen">Wat wil je benoemen?</label>
+        <select class="form-select form-select-lg mx-auto mb-2" id="gen" style="max-width: 600px"></select>
+        <p class="small text-secondary" id="note"></p>
+
+        <h1 class="text-body-emphasis my-4" id="name" aria-live="polite"></h1>
+
+        <form id="fields" onsubmit="return false"></form>
+
+        <p class="small text-warning mt-4 mb-2" id="msg" style="min-height: 1.5em"></p>
+        <button class="btn btn-primary btn-lg px-4 rounded-pill" id="copy" title="Kopieert de naam en zet hem in de lijst">Kopieer + bewaar</button>
+    </div>
+
+    <div class="mt-4" id="saved" hidden>
+        <div class="d-flex align-items-center gap-2 mb-2">
+            <h2 class="h5 flex-grow-1 mb-0">Bewaarde namen</h2>
+            <button class="btn btn-sm btn-outline-secondary" id="copy_all">Kopieer lijst</button>
+            <button class="btn btn-sm btn-outline-danger" id="clear">Wis lijst</button>
+        </div>
+        <ul class="list-group" id="saved_list"></ul>
+        <p class="small text-secondary mt-1">De lijst staat alleen in deze browser.</p>
+    </div>
+
+    <section class="mt-5">
+        <h2 class="h5">Uitleg</h2>
+        <p>Hulpmiddel om snel tot de juiste naamgeving van objecten conform de NLRS te komen. Kies bovenaan wat je wilt
+            benoemen en vul de posities in; de naam wordt direct opgebouwd en kun je kopiëren en plakken in Revit.
+            Keuzelijsten tonen de afkorting én de omschrijving. De originele handleidingen staan op de
+            <a href="https://www.revitstandards.org/en/downloads/" target="_blank" rel="noopener">website van Revit Standards</a>,
+            de laatste bestanden op <a href="https://github.com/RevitStandards/" target="_blank" rel="noopener">GitHub</a>.
+            <a href="https://www.revitstandards.org/en/about/revit-standards/" target="_blank" rel="noopener">Wat beheert de Revit Standards?</a></p>
+        <h2 class="h5 mt-4">Overige afspraken</h2>
+        <div id="info"></div>
+    </section>
+</main>
+
+<footer class="container text-secondary small mb-4">
+    Gebaseerd op de Naamgenerator NLRS van de Revit Standards Foundation — <span id="versie"></span>.
+    Vragen of opmerkingen over de standaard: <a href="mailto:tc@revitstandards.org">tc@revitstandards.org</a>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
